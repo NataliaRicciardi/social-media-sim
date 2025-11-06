@@ -1,0 +1,18 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <h2>Here's what everyone's up to</h2>
+
+    <div id="posts-container">
+    </div>
+
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            load_posts('following');
+        })
+    </script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <h2>All Posts</h2>
+    
+    {% if user.is_authenticated %}
+        <div id="create-post">
+            <h4>New Post</h4>
+            <form id="post-form">
+                <textarea id="post-body"></textarea>
+                <div>
+                    <input type="submit" value="Post">
+                </div>
+            </form>
+        </div>
+    {% endif %}
+
+    <div id="posts-container">
+
+    </div>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // load posts for this page
+            load_posts('all');
+
+            // form handling for new post creation
+
+            const form = document.querySelector('#post-form');
+
+            form.onsubmit = function (event) {
+                event.preventDefault();
+
+                const body = document.querySelector('#post-body').value;
+
+                fetch("/createPost", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        body: body
+                    })
+                })
+                .then(response => response.json())
+                .then(result => {
+                    console.log(result); // for testing
+
+                    const template = document.querySelector('#post-template');
+                    const postClone = template.content.cloneNode(true);
+
+                    postClone.querySelector('.post-user').textContent = result.user;
+                    postClone.querySelector('.post-body').textContent = result.body;
+                    postClone.querySelector('.post-timestamp').textContent = new Date(result.timestamp).toLocaleString();
+                    postClone.querySelector('.like-count').textContent = result.likes;
+
+                    // add to top of posts
+                    document.querySelector('#posts-container').prepend(postClone);
+
+                    // clear textarea
+                    document.querySelector('#post-body').value = "";
+                })
+                .catch(error => {
+                    console.log('Error:', error);
+                })
+            }
+        })
+    </script>
+{% endblock %}

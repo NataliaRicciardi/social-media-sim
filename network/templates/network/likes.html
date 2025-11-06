@@ -1,0 +1,17 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <h2>Posts you've liked</h2>
+
+    <div id="posts-container">
+    </div>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            load_posts('likes');
+        })
+    </script>
+{% endblock %}

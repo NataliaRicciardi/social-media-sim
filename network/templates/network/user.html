@@ -1,0 +1,111 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <div id="user-info">
+        <h3 id="username"></h3>
+
+        {% if request.user.username != username and user.is_authenticated %}
+            <div id="follow-container">
+                <button id="follow-button"></button>
+            </div>
+        {% endif %}
+
+        <div id="user-stats">
+            <p id="followers-count"></p>
+            <p id="following-count"></p>
+        </div>
+    </div>
+    
+    <div id="posts-container">
+
+    </div>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = "{{ username }}";
+
+            console.log("User: ", user); // log user for testing
+
+            // initially load information
+            load_user_info(user);
+            if (CURRENT_USER) {
+                check_following(user);
+            }
+
+            const followButton = document.querySelector('#follow-button');
+            if (followButton) {
+                document.querySelector('#follow-button').onclick = function() {
+                    event.preventDefault();
+                    follow_unfollow(user);
+                }
+            }
+        });
+
+        function load_user_info(user, page = 1) {
+            fetch(`/get_info/${user}?page=${page}`)
+            .then(response => response.json())
+            .then(result => {
+                console.log(result); // testing
+                
+                document.querySelector('#username').textContent = result.username;
+                document.querySelector('#followers-count').textContent = `Followers: ${result.followers}`;
+                document.querySelector('#following-count').textContent = `Following: ${result.following}`;
+
+                render_posts(result.posts); // function from external js
+                render_pagination(result); 
+            })
+            .catch(error => {
+                console.log('Error: ', error);
+
+                redirect_not_found();
+            });
+        }
+
+
+        function check_following(user) {
+            fetch(`/follow/${user}`) // get request results in if user is following
+            .then(response => response.json())
+            .then (result => {
+                console.log(result)
+
+                const follow_button = document.querySelector('#follow-button');
+
+                if (follow_button) {
+                    if (result.status == 'following') {
+                        follow_button.textContent = 'Unfollow';
+                    }
+                    else {
+                        follow_button.textContent = 'Follow';
+                    }
+                }
+            })
+            .catch(error => {
+                console.log('Error: ', error);
+            });
+        }
+
+        function follow_unfollow(user) {
+            fetch(`/follow/${user}`, { // post results to change status
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log(result.action)
+
+                check_following(user)
+                load_user_info(user);
+            })
+            .catch(error => {
+                console.log('Error:', error)
+
+                redirect_not_found();
+            });
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>{% block title %}Social Network{% endblock %}</title>
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+        <link href="{% static 'network/styles.css' %}" rel="stylesheet">
+    </head>
+    <body>
+
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <a class="navbar-brand" href="#">Network</a>
+          
+            <div>
+              <ul class="navbar-nav mr-auto">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" id="user" href="{% url 'user_page' user.username %}"><strong>{{ user.username }}</strong></a>
+                    </li>
+                {% endif %}
+                <li class="nav-item">
+                  <a class="nav-link" id="all" href="{% url 'index' %}">All Posts</a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" id="following" href="{% url 'following' %}">Following</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="likes" href="{% url 'likes' %}">Likes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Log In</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}">Register</a>
+                    </li>
+                {% endif %}
+              </ul>
+            </div>
+          </nav>
+        
+        <div class="body">
+            {% block body %}
+            {% endblock %}
+        </div>
+
+        <!-- post template for all pages -->
+        <template id="post-template">
+            <div class="post-container">
+                <h5 class="post-user">
+                    <a class="post-user-link"></a>
+                </h5>
+                <div class="post-body"></div><button class="edit-button" style="display:none;">Edit</button>
+                <div class="post-timestamp"></div>
+                <div class="post-likes"><button class="like-button">❤️</button><span class="like-count"></span></div>
+                
+                <button class="toggle-comments">Show Comments</button>
+
+                <div class="post-comments" style="display: none;">
+                    <form class="comment-form">
+                        <div><textarea class="comment-box"></textarea></div>
+                        <button class="sumbit-comment" type="submit">Comment</button>
+                    </form>
+
+                    <div class="comments-container"></div>
+                </div>
+            </div>
+        </template>
+
+        <!-- comment template for all pages -->
+        <template id="comment-template">
+            <div class="comment-container">
+                <h6 class="comment-user">
+                    <a class="comment-user-link"></a>
+                </h6>
+                <div class="comment-body"></div>
+                <div class="comment-timestamp"></div>
+            </div>
+        </template>
+
+        {% block script %}
+            <script>
+                const CURRENT_USER = "{{ request.user.username }}";
+            </script>
+            <script src="{% static 'network/post-handling.js' %}"></script>
+        {% endblock %}
+    </body>
+</html>
